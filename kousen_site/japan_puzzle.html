@@ -216,7 +216,7 @@ dialog.tuto::backdrop{background:rgba(15,25,45,.55)}
   .sbtn{padding:0 8px;font-size:.85rem}.zoom button{width:32px}
 }
 </style>
-</head>
+<style id="kbg">html{background:#000!important}body{background:transparent!important}body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(img/bg.webp) center/cover no-repeat;pointer-events:none}body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.5);pointer-events:none}.onbg{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}.onbg *{color:inherit}</style></head>
 <body>
 <div class="wrap">
   <div class="titlebar">
@@ -586,5 +586,10 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventLis
   }
 })();
 </script>
-</body>
+<script id="kbgjs">(()=>{const seen=new WeakSet();const cov=el=>{for(let a=el;a&&a!==document.body&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);if(s.backgroundImage!=='none')return true;const m=s.backgroundColor.match(/[\d.]+/g);if(m&&(m.length<4||+m[3]>0.5))return true}return false};
+const chk=el=>{if(!el||el.nodeType!==1||el.closest('svg'))return;if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;el.classList.toggle('onbg',!cov(el))};
+const scan=root=>{chk(root);root.querySelectorAll&&root.querySelectorAll('*').forEach(e=>{if(!seen.has(e)){seen.add(e);chk(e)}})};
+let q=new Set(),t=0;const flush=()=>{t=0;q.forEach(n=>scan(n));q.clear()};
+const go=()=>{scan(document.body);new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData')q.add(m.target.parentElement);else{m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n);else if(n.parentElement)q.add(n.parentElement)});if(m.type==='attributes')q.add(m.target)}});q.delete(null);if(!t)t=setTimeout(flush,150)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})()</script></body>
 </html>
